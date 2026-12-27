@@ -83,6 +83,7 @@ Stop writing to the disk while the driver is "at risk". Then choose one of these
 - a recent development version of [EmuTOS](https://emutos.sourceforge.io) (version 1.4 does not have the fix);
 - [the patched ICD Pro](https://forums.atariage.com/topic/384066-icd-tools-possible-patch-for-bad-dma/);
 - HDDRIVER patched with [DMA Bliss](https://github.com/mikrosk/hddriver-patch);
+- [HDACSIST](https://flab.se/hdacsist/), a free driver, safe as shipped (it needs a disk with PC-style partitions);
 - a `C398739` DMA chip, or a [DMA Changer](https://forum.atari-home.de/index.php?topic=17461.20).
 
 Keep these software fixes for faulty machines: nobody has checked that 16-bit accesses suit the very first DMA chips
@@ -107,6 +108,7 @@ Drivers tried so far, as shipped and with a fix when there is one:
 | AHDI 6.061 | At risk | No fix known |
 | P. Putnik's driver (2013) | At risk | Not tried |
 | EmuTOS 1.4 | At risk | **Safe** in the development version of 24 December 2026 |
+| HDACSIST 1.3.1 | **Safe** | Not needed |
 | CosmosEx (`CE_DD`) | **Safe** | Not needed |
 
 ## Could it be something else?
@@ -131,7 +133,7 @@ Always keep a copy of your data.
   [open an issue](https://github.com/Atarinside/BADDMA/issues).
 - No program can read the part number of the chip. "No fault seen" does not prove that the chip is a recent one.
 - The driver is observed during a read. BADDMA assumes that it sends its write commands in the same way, which was checked
-  with seven drivers.
+  with eight drivers.
 - The desk accessory has only been tried in an emulator.
 
 ## Building

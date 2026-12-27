@@ -86,6 +86,8 @@ BADDMA :
 - une version de développement récente d'[EmuTOS](https://emutos.sourceforge.io) (la version 1.4 n'a pas le correctif) ;
 - [ICD Pro corrigé](https://forums.atariage.com/topic/384066-icd-tools-possible-patch-for-bad-dma/) ;
 - HDDRIVER corrigé avec [DMA Bliss](https://github.com/mikrosk/hddriver-patch) ;
+- [HDACSIST](https://flab.se/hdacsist/), un pilote gratuit, sans risque d'origine (il lui faut un disque avec des partitions de
+  type PC) ;
 - une puce DMA `C398739`, ou un [DMA Changer](https://forum.atari-home.de/index.php?topic=17461.20).
 
 Réservez ces correctifs logiciels aux machines défectueuses : personne n'a vérifié que les accès 16 bits conviennent aux
@@ -110,6 +112,7 @@ Pilotes essayés à ce jour, d'origine et avec un correctif quand il existe :
 | AHDI 6.061 | À risque | Pas de correctif connu |
 | Pilote de P. Putnik (2013) | À risque | Pas essayé |
 | EmuTOS 1.4 | À risque | **Sans risque** dans la version de développement du 24 décembre 2026 |
+| HDACSIST 1.3.1 | **Sans risque** | Inutile |
 | CosmosEx (`CE_DD`) | **Sans risque** | Inutile |
 
 ## Et si c'est autre chose ?
@@ -135,7 +138,7 @@ Gardez toujours une copie de vos données.
   [ouvrez un ticket](https://github.com/Atarinside/BADDMA/issues).
 - Aucun programme ne peut lire la référence de la puce. « Aucun défaut vu » ne prouve pas que la puce est récente.
 - Le pilote est observé pendant une lecture. BADDMA suppose qu'il envoie ses commandes d'écriture de la même façon, ce qui
-  a été vérifié avec sept pilotes.
+  a été vérifié avec huit pilotes.
 - L'accessoire de bureau n'a été essayé que dans un émulateur.
 
 ## Compilation
