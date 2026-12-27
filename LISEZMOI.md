@@ -91,19 +91,17 @@ puis à 16 MHz. Un contrôle vérifie que le compteur avance bien quand il le do
 **Le pilote.** BADDMA demande au pilote de **lire** un secteur sur chaque lecteur, le suit pas à pas (mode trace du 68000)
 et compte ses accès 32 bits et 16 bits à la puce DMA.
 
-Pilotes essayés à ce jour :
+Pilotes essayés à ce jour, d'origine et avec un correctif quand il existe :
 
-| Pilote | Résultat |
-|---|---|
-| HDDRIVER 11.02, 11.03 et 13.02 (démo) | À risque |
-| HDDRIVER 13.02 (démo) + DMA Bliss 0.2 | Sans risque |
-| ICD Pro 6.5.5 | À risque |
-| ICD Pro 6.5.5 corrigé par CyranoJ | Sans risque |
-| AHDI 6.061 | À risque |
-| Pilote de P. Putnik (2013) | À risque |
-| EmuTOS 1.4 | À risque |
-| EmuTOS, version de développement du 24 décembre 2026 | Sans risque |
-| CosmosEx (`CE_DD`) | Sans risque |
+| Pilote | D'origine | Avec un correctif |
+|---|---|---|
+| HDDRIVER 11.02 et 11.03 | À risque | Pas essayé |
+| HDDRIVER 13.02 (démo) | À risque | **Sans risque** une fois corrigé par DMA Bliss 0.2 |
+| ICD Pro 6.5.5 | À risque | **Sans risque** une fois corrigé par CyranoJ |
+| AHDI 6.061 | À risque | Pas de correctif connu |
+| Pilote de P. Putnik (2013) | À risque | Pas essayé |
+| EmuTOS 1.4 | À risque | **Sans risque** dans la version de développement du 24 décembre 2026 |
+| CosmosEx (`CE_DD`) | **Sans risque** | Inutile |
 
 ## Limites
 

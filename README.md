@@ -88,19 +88,17 @@ then at 16 MHz. A check makes sure that the counter does move when it should.
 **The driver.** BADDMA asks the driver to **read** one sector from each drive, follows it step by step (68000 trace mode)
 and counts its 32-bit and 16-bit accesses to the DMA chip.
 
-Drivers tried so far:
+Drivers tried so far, as shipped and with a fix when there is one:
 
-| Driver | Result |
-|---|---|
-| HDDRIVER 11.02, 11.03 and 13.02 (demo) | At risk |
-| HDDRIVER 13.02 (demo) + DMA Bliss 0.2 | Safe |
-| ICD Pro 6.5.5 | At risk |
-| ICD Pro 6.5.5 patched by CyranoJ | Safe |
-| AHDI 6.061 | At risk |
-| P. Putnik's driver (2013) | At risk |
-| EmuTOS 1.4 | At risk |
-| EmuTOS, development version of 24 December 2026 | Safe |
-| CosmosEx (`CE_DD`) | Safe |
+| Driver | As shipped | With a fix |
+|---|---|---|
+| HDDRIVER 11.02 and 11.03 | At risk | Not tried |
+| HDDRIVER 13.02 (demo) | At risk | **Safe** once patched with DMA Bliss 0.2 |
+| ICD Pro 6.5.5 | At risk | **Safe** once patched by CyranoJ |
+| AHDI 6.061 | At risk | No fix known |
+| P. Putnik's driver (2013) | At risk | Not tried |
+| EmuTOS 1.4 | At risk | **Safe** in the development version of 24 December 2026 |
+| CosmosEx (`CE_DD`) | **Safe** | Not needed |
 
 ## Limits
 
