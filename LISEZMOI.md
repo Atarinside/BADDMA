@@ -1,4 +1,4 @@
-# BADDMA 2.3
+# BADDMA 2.4
 
 (c) 2026 - Atarinside.com. Sous licence GNU GPL v2 ou ultérieure.
 
@@ -103,6 +103,22 @@ Pilotes essayés à ce jour, d'origine et avec un correctif quand il existe :
 | EmuTOS 1.4 | À risque | **Sans risque** dans la version de développement du 24 décembre 2026 |
 | CosmosEx (`CE_DD`) | **Sans risque** | Inutile |
 
+## Et si c'est autre chose ?
+
+BADDMA ne cherche que ce défaut. Même sans défaut vu, ou avec un pilote sans risque, il reste **environ 10 % de risque**
+d'erreurs DMA dues à un autre problème : alimentation fatiguée, câble ou mauvais contact, résistances de la carte mère, carte
+ou disque en fin de vie.
+
+**Ce chiffre est une estimation, pas une mesure** : personne n'a publié de pourcentage mesuré. Il tient compte de ce que la
+cause connue n'explique pas :
+
+- exxos signale [d'autres facteurs](https://www.exxosforum.co.uk/forum/viewtopic.php?t=6277) (alimentation, bruit sur le bus,
+  révision de carte mère), et quelques échecs même avec des accès 16 bits ;
+- des [erreurs de lecture sur des STE chauds](https://www.atari-forum.com/viewtopic.php?t=16745) ont été signalées fin 2026,
+  alors que ce défaut ne touche que l'écriture.
+
+Gardez toujours une copie de vos données.
+
 ## Limites
 
 - **BADDMA n'a pas encore été lancé sur un STE vraiment défectueux.** Il a été essayé sur un vrai Mega STE sans défaut, et
@@ -111,7 +127,6 @@ Pilotes essayés à ce jour, d'origine et avec un correctif quand il existe :
 - Aucun programme ne peut lire la référence de la puce. « Aucun défaut vu » ne prouve pas que la puce est récente.
 - Le pilote est observé pendant une lecture. BADDMA suppose qu'il envoie ses commandes d'écriture de la même façon, ce qui
   a été vérifié avec sept pilotes.
-- BADDMA ne cherche que ce défaut. Il ne voit ni un mauvais câble, ni une alimentation faible, ni un disque en fin de vie.
 - Les ST, STF et Mega ST sont acceptés, mais le défaut n'y a jamais été démontré. Le TT et le Falcon ne sont pas concernés.
 - L'accessoire de bureau n'a été essayé que dans un émulateur.
 

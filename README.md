@@ -1,4 +1,4 @@
-# BADDMA 2.3
+# BADDMA 2.4
 
 (c) 2026 - Atarinside.com. Licensed under the GNU GPL v2 or later.
 
@@ -100,6 +100,21 @@ Drivers tried so far, as shipped and with a fix when there is one:
 | EmuTOS 1.4 | At risk | **Safe** in the development version of 24 December 2026 |
 | CosmosEx (`CE_DD`) | **Safe** | Not needed |
 
+## Could it be something else?
+
+BADDMA only looks for this fault. Even with no fault seen, or with a safe driver, there is still **about a 10% risk** of DMA
+errors caused by another problem: tired power supply, cable or bad contact, motherboard resistors, failing board or disk.
+
+**This figure is an estimate, not a measurement**: nobody has published a measured percentage. It leaves room for what the
+known cause does not explain:
+
+- exxos reports [other factors](https://www.exxosforum.co.uk/forum/viewtopic.php?t=6277) (power supply, bus noise, motherboard
+  revision), and a few failures even with 16-bit accesses;
+- [read errors on hot STEs](https://www.atari-forum.com/viewtopic.php?t=16745) were reported in late 2026, while this fault only
+  hits writes.
+
+Always keep a copy of your data.
+
 ## Limits
 
 - **BADDMA has not been run on a really faulty STE yet.** It was tried on a real Mega STE without the fault, and in an
@@ -108,7 +123,6 @@ Drivers tried so far, as shipped and with a fix when there is one:
 - No program can read the part number of the chip. "No fault seen" does not prove that the chip is a recent one.
 - The driver is observed during a read. BADDMA assumes that it sends its write commands in the same way, which was checked
   with seven drivers.
-- BADDMA only looks for this fault. It does not see a bad cable, a weak power supply or a failing disk.
 - The ST, STF and Mega ST are accepted, but the fault has never been shown on them. The TT and the Falcon are not concerned.
 - The desk accessory has only been tried in an emulator.
 

@@ -4,7 +4,7 @@
    Programme (.PRG) ou accessoire de bureau (.ACC) : même fichier.
    ====================================================================== */
 typedef short W; typedef unsigned short UW; typedef unsigned long UL;
-#define VERSION "2.3"
+#define VERSION "2.4"
 #ifndef DUREE
 #define DUREE   1800            /* surveillance : 30 minutes */
 #endif
@@ -44,10 +44,10 @@ static char *mets(char *d, const char *s) { while (*s) *d++ = *s++; *d = 0; retu
 static char *nombre(char *d, UL v) { char b[12]; int i = 0; do b[i++] = '0' + v % 10; while (v /= 10);
   while (i) *d++ = b[--i]; *d = 0; return d; }
 
-#define NPAGE 5
+#define NPAGE 6
 static const char *const aide_t[2][NPAGE] = {
- { "What is BADDMA for?", "How do I use it?", "What does the result mean?", "What if I have the fault?", "Credits" },
- { "À quoi sert BADDMA ?", "Comment faire ?", "Que veut dire le résultat ?", "Que faire si j'ai le défaut ?", "Crédits" } };
+ { "What is BADDMA for?", "How do I use it?", "What does the result mean?", "What if I have the fault?", "Could it be something else?", "Credits" },
+ { "À quoi sert BADDMA ?", "Comment faire ?", "Que veut dire le résultat ?", "Que faire si j'ai le défaut ?", "Et si c'est autre chose ?", "Crédits" } };
 static const char *const aide[2][NPAGE] = { {
  "On some STE and Mega STE, a slow chip can lose data while writing to the hard disk. This is the \"bad DMA\".\n\n"
  "BADDMA answers two questions:\n1. Does your chip have the fault?\n2. Can your driver trigger it?\n\n"
@@ -60,6 +60,10 @@ static const char *const aide[2][NPAGE] = { {
  "Stop writing to the disk while the driver is at risk. Then choose one:\n\n"
  "- a recent EmuTOS (free)\n- the patched ICD Pro (AtariAge)\n- HDDriver with DMA Bliss\n- a C398739 chip, or a DMA Changer\n\n"
  "Then run the test again: the driver must be \"safe\".",
+ "BADDMA only looks for this fault.\n\n"
+ "Even with no fault seen here, there is still about a 10% risk of DMA errors caused by another problem:\n"
+ "- tired power supply\n- cable or bad contact\n- failing board or disk\n- motherboard resistors\n\n"
+ "This figure is an estimate, not a measurement.\n\nAlways keep a copy of your data.",
  "BADDMA " VERSION " - December 2026\n(c) 2026 Atarinside.com, GPL v2\nMade with the help of Claude\n\n"
  "Cause of the fault found by:\nChristian Zietz, www.chzsoft.de\n\n"
  "Idea of testing the driver:\nSTEDMA, by exxos\n\n"
@@ -75,6 +79,10 @@ static const char *const aide[2][NPAGE] = { {
  "N'écris plus sur le disque tant que le pilote est à risque. Puis, au choix :\n\n"
  "- un EmuTOS récent (gratuit)\n- ICD Pro corrigé (AtariAge)\n- HDDriver avec DMA Bliss\n- une puce C398739 ou un DMA Changer\n\n"
  "Refais ensuite le test : le pilote doit être « sans risque ».",
+ "BADDMA ne cherche que ce défaut.\n\n"
+ "Même sans défaut vu ici, il reste environ 10 % de risque d'erreurs DMA dues à un autre problème :\n"
+ "- alimentation fatiguée\n- câble ou mauvais contact\n- carte ou disque en fin de vie\n- résistances de la carte mère\n\n"
+ "Ce chiffre est une estimation, pas une mesure.\n\nGarde toujours une copie de tes données.",
  "BADDMA " VERSION " - décembre 2026\n(c) 2026 Atarinside.com, GPL v2\nCréé avec l'aide de Claude\n\n"
  "Cause du défaut trouvée par :\nChristian Zietz, www.chzsoft.de\n\n"
  "Idée de tester le pilote :\nSTEDMA, par exxos\n\n"
@@ -140,12 +148,15 @@ static void ecrit(W x, W y, const char *s, int n, W c, W gras) {
 static W demi;                                  /* 1 : positions en demi-lignes */
 static W ligne(W l) { return wy + haut / 2 + (demi ? l * LH / 2 : l * LH); }
 static void texte(W col, W l, const char *s, W c, W gras) { ecrit(wx + col * cw, ligne(l), s, len(s), c, gras); }
+/* espace où l'on peut couper : ni après «, ni avant » : ? % */
+static W coupure(const char *s, int n) {
+  return s[n] == ' ' && !(n && s[n - 1] == (char)0xae) && s[n + 1] != (char)0xaf && s[n + 1] != ':' && s[n + 1] != '?' && s[n + 1] != '%'; }
 /* écrit en coupant entre les mots ; rend la ligne suivante */
 static W para(W col, W l, W larg, W max, const char *s) {
   W pas = demi ? 2 : 1, fin = l + max * pas;
   while (*s && l < fin) { int n = 0, k = -1;
-    while (s[n] && s[n] != '\n' && n < larg) { if (s[n] == ' ' && !(n && s[n - 1] == (char)0xae) && s[n + 1] != (char)0xaf && s[n + 1] != ':' && s[n + 1] != '?') k = n; n++; }
-    if (s[n] && s[n] != '\n' && s[n] != ' ' && k > 0) n = k;
+    while (s[n] && s[n] != '\n' && n < larg) { if (coupure(s, n)) k = n; n++; }
+    if (s[n] && s[n] != '\n' && !coupure(s, n) && k > 0) n = k;
     if (n) ecrit(wx + col * cw, ligne(l), s, n, 1, 0);
     s += n; if (*s == ' ' || *s == '\n') s++; l += pas; }
   return l; }
@@ -199,14 +210,14 @@ static const char *en_clair(void) {             /* 100 lettres au plus : 3 ligne
   if (puce == P_NUL) return T("La puce ne répond pas comme prévu : ce test ne veut rien dire ici (émulateur ?).", "The chip does not answer as expected: this test means nothing here (emulator?).");
   if (puce == P_DEFAUT) return pil == D_RISQUE ?
       T("Danger : n'écris plus sur ce disque. Change d'abord de pilote : aide, page 4.", "Danger: stop writing to this disk. Change the driver first: Help, page 4.") :
-    pil == D_SUR ? T("Ta puce a le défaut, mais ton pilote l'évite. Tu peux écrire.", "Your chip has the fault but your driver avoids it. You can write.") :
+    pil == D_SUR ? T("Ta puce a le défaut, mais ton pilote l'évite. Autre cause possible (10 %) : aide, page 5.", "Your chip has the fault but your driver avoids it. Another cause is possible (10%): Help, page 5.") :
       T("Ta puce a le défaut. Choisis un pilote sûr : aide, page 4.", "Your chip has the fault. Choose a safe driver: Help, page 4.");
   if (!vars.mch) return T("Aucun défaut. Il n'a d'ailleurs jamais été démontré sur un ST : il touche les STE et Mega STE.", "No fault. It has never been shown on an ST anyway: it hits the STE and Mega STE.");
   if (fin_veille) return pil == D_RISQUE ?
-      T("Aucun défaut en 30 minutes, machine chaude : tu peux garder ce pilote.", "No fault in 30 minutes with a hot machine: you can keep this driver.") :
-      T("Aucun défaut en 30 minutes, machine chaude : tout va bien.", "No fault in 30 minutes with a hot machine: all is well.");
+      T("Aucun défaut à chaud : ce pilote convient. Autre cause possible (10 %) : aide, page 5.", "No fault when hot: this driver is fine. Another cause is possible (10%): Help, page 5.") :
+      T("Aucun défaut à chaud. Une autre cause reste possible (10 %) : aide, page 5.", "No fault when hot. Another cause is still possible (10%): Help, page 5.");
   if (pil == D_RISQUE) return T("Rien à craindre pour l'instant. Surveille la puce 30 minutes à chaud pour en être sûr.", "Nothing to fear for now. Watch the chip for 30 minutes, hot, to be sure.");
-  if (pil == D_SUR) return T("Tout va bien. Même si le défaut apparaissait à chaud, ton pilote l'évite.", "All is well. Even if the fault showed up when hot, your driver avoids it.");
+  if (pil == D_SUR) return T("Ton pilote évite ce défaut, même à chaud. Autre cause possible (10 %) : aide, page 5.", "Your driver avoids this fault, even when hot. Another cause is possible (10%): Help, page 5.");
   return T("Aucun défaut vu, et pas de disque dur ACSI. Surveille la puce 30 minutes pour en être sûr.", "No fault seen, and no ACSI hard disk. Watch the chip for 30 minutes to be sure."); }
 
 static void groupe(W i, char *d) {
