@@ -1,0 +1,6 @@
+atari.c
+*.o
+l.ld
+p.elf
+p.bin
+__pycache__/

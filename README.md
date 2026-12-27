@@ -1,0 +1,136 @@
+# BADDMA 2.3
+
+(c) 2026 - Atarinside.com. Licensed under the GNU GPL v2 or later.
+
+*Version française : [LISEZMOI.md](LISEZMOI.md)*
+
+BADDMA looks for the "bad DMA" fault of the Atari STE and Mega STE, **without writing any data to your disks**.
+It answers two questions:
+
+1. **Does your DMA chip have the fault?**
+2. **Can your hard disk driver trigger it?**
+
+It takes both to lose data.
+
+<p align="center">
+<img src="screenshots/ok_en.png" width="49%" alt="BADDMA window: no fault seen, driver safe">
+<img src="screenshots/fault_en.png" width="49%" alt="BADDMA window: fault found, driver at risk">
+</p>
+<p align="center"><i>Left: a healthy chip and a safe driver. Right: a faulty chip and a driver at risk
+(Mega STE in the Hatari emulator, modified to imitate the fault).</i></p>
+
+## The fault in short
+
+On some STE and Mega STE, the old DMA chip (`C025913-38`) releases one of its signals too late. When a hard disk driver
+sends its commands with 32-bit accesses, the DMA address counter moves forward on its own: each **write** to the disk then
+loses a few bytes (12 with most drivers). Reads are not affected. It often shows up only when the machine is hot.
+
+The cause was found and measured by Christian Zietz in 2023:
+[New Atari STE "bad DMA" investigation](https://www.chzsoft.de/site/hardware/new-atari-ste-bad-dma-investigation/).
+The software fix is to use 16-bit accesses instead.
+
+## How to use it
+
+1. Get `BADDMA.PRG`, or the floppy disk image `BADDMA.ST` (Gotek, real floppy), from the
+   [Releases](https://github.com/Atarinside/BADDMA/releases) page.
+2. Run `BADDMA.PRG` and click **Test**. It takes a few seconds.
+3. Read **In short**, at the bottom of the window: it tells you what to do.
+4. No fault seen? Click **Watch** and let the machine warm up for 30 minutes.
+
+**As a desk accessory**: it is the same file. Copy it to the root of the boot drive as `BADDMA.ACC` and reboot. It then
+watches the chip while you use the desktop. The regular program keeps the machine busy while it is watching.
+
+The interface is in French on a French TOS, and in English on all the others. The **Français / English** button in the help
+switches by hand.
+
+| Key | Action |
+|---|---|
+| T | Test |
+| W | Watch for 30 minutes (S in French) |
+| D | Details: raw figures |
+| H | Help (A in French) |
+| C | Credits |
+| Q or Esc | Quit |
+| Arrows, space | Change page in the help |
+
+## What the result means
+
+| Chip | |
+|---|---|
+| **Fault found** | Old DMA chip, too slow on this machine |
+| **No fault seen** | Recent chip, or an old one which still copes |
+| **Test not valid** | The chip does not answer as expected (unmodified emulator, for example) |
+
+| Driver | |
+|---|---|
+| **At risk** | It uses 32-bit accesses: harmless with a healthy chip, dangerous with a faulty one |
+| **Safe** | It uses 16-bit accesses, even a faulty chip works |
+| **Not concerned** | This drive does not use the ACSI port |
+
+### If your chip has the fault
+
+Stop writing to the disk while the driver is "at risk". Then choose one of these, and run BADDMA again:
+
+- a recent development version of [EmuTOS](https://emutos.sourceforge.io) (version 1.4 does not have the fix);
+- [the patched ICD Pro](https://forums.atariage.com/topic/384066-icd-tools-possible-patch-for-bad-dma/);
+- HDDRIVER patched with [DMA Bliss](https://github.com/mikrosk/hddriver-patch);
+- a `C398739` DMA chip, or a [DMA Changer](https://forum.atari-home.de/index.php?topic=17461.20).
+
+Keep these software fixes for faulty machines: nobody has checked that 16-bit accesses suit the very first DMA chips
+(`C025913-20`, 1985 ST).
+
+## How it works
+
+**The chip.** BADDMA sets the DMA address counter to a known value, makes 10,000 accesses to the DMA registers, then reads
+the counter back. If it moved, the fault is there. No command is sent to the disk. On a Mega STE, the test runs at 8 MHz,
+then at 16 MHz. A check makes sure that the counter does move when it should.
+
+**The driver.** BADDMA asks the driver to **read** one sector from each drive, follows it step by step (68000 trace mode)
+and counts its 32-bit and 16-bit accesses to the DMA chip.
+
+Drivers tried so far:
+
+| Driver | Result |
+|---|---|
+| HDDRIVER 11.02, 11.03 and 13.02 (demo) | At risk |
+| HDDRIVER 13.02 (demo) + DMA Bliss 0.2 | Safe |
+| ICD Pro 6.5.5 | At risk |
+| ICD Pro 6.5.5 patched by CyranoJ | Safe |
+| AHDI 6.061 | At risk |
+| P. Putnik's driver (2013) | At risk |
+| EmuTOS 1.4 | At risk |
+| EmuTOS, development version of 24 December 2026 | Safe |
+| CosmosEx (`CE_DD`) | Safe |
+
+## Limits
+
+- **BADDMA has not been run on a really faulty STE yet.** It was tried on a real Mega STE without the fault, and in an
+  emulator modified to imitate the fault. If you have a faulty machine, your result is welcome:
+  [open an issue](https://github.com/Atarinside/BADDMA/issues).
+- No program can read the part number of the chip. "No fault seen" does not prove that the chip is a recent one.
+- The driver is observed during a read. BADDMA assumes that it sends its write commands in the same way, which was checked
+  with seven drivers.
+- BADDMA only looks for this fault. It does not see a bad cable, a weak power supply or a failing disk.
+- The ST, STF and Mega ST are accepted, but the fault has never been shown on them. The TT and the Falcon are not concerned.
+- The desk accessory has only been tried in an emulator.
+
+## Building
+
+Python 3 and a m68k GCC. On Debian or Ubuntu: `apt install gcc-m68k-linux-gnu`, then `python3 build.py`.
+The result is `bin/BADDMA.PRG`.
+
+## Credits
+
+- Cause of the fault: Christian Zietz ([czietz](https://www.atari-forum.com/memberlist.php?mode=viewprofile&u=24978),
+  [chzsoft.de](https://www.chzsoft.de)).
+- Idea of testing the driver too: the STEDMA program by [exxos](https://www.atari-forum.com/memberlist.php?mode=viewprofile&u=304)
+  ([exxosforum.co.uk](https://www.exxosforum.co.uk)).
+- DMA Bliss: Nerve / Ephidrena ([version 0.1](https://github.com/kareandersen/hddriver-patch)) and
+  [mikro](https://www.atari-forum.com/memberlist.php?mode=viewprofile&u=2009) ([version 0.2](https://github.com/mikrosk/hddriver-patch)).
+- ICD Pro patch: [CyranoJ](https://forums.atariage.com/profile/11520-cyranoj/).
+- DMA Changer: Robert ([12MHz](https://www.atari-forum.com/memberlist.php?mode=viewprofile&u=33775),
+  [R^2](https://forum.atari-home.de/index.php?action=profile;u=4180)).
+- The authors of [EmuTOS](https://emutos.sourceforge.io) and [Hatari](https://hatari.tuxfamily.org), used for the tests.
+- Made with the help of [Claude](https://claude.com), by Anthropic.
+
+BADDMA comes without any warranty: see the [LICENSE](LICENSE) file.

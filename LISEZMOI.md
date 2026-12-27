@@ -1,0 +1,139 @@
+# BADDMA 2.3
+
+(c) 2026 - Atarinside.com. Sous licence GNU GPL v2 ou ultérieure.
+
+*English version: [README.md](README.md)*
+
+BADDMA cherche le défaut « bad DMA » des Atari STE et Mega STE, **sans écrire aucune donnée sur vos disques**.
+Il répond à deux questions :
+
+1. **Votre puce DMA a-t-elle le défaut ?**
+2. **Votre pilote de disque dur peut-il le déclencher ?**
+
+Il faut les deux pour perdre des données.
+
+<p align="center">
+<img src="screenshots/ok_fr.png" width="49%" alt="Fenêtre de BADDMA : aucun défaut vu, pilote à risque">
+<img src="screenshots/fault_fr.png" width="49%" alt="Fenêtre de BADDMA : défaut présent, pilote à risque">
+</p>
+<p align="center"><i>À gauche : un vrai Mega STE, sans défaut vu. À droite : une puce défectueuse
+(émulateur Hatari modifié pour imiter le défaut).</i></p>
+
+## Le défaut en bref
+
+Sur certains STE et Mega STE, l'ancienne puce DMA (`C025913-38`) relâche un de ses signaux trop tard. Quand un pilote de
+disque dur envoie ses commandes par accès 32 bits, le compteur d'adresse DMA avance tout seul : chaque **écriture** sur le
+disque perd alors quelques octets (12 avec la plupart des pilotes). La lecture n'est pas touchée. Le défaut n'apparaît
+souvent qu'à chaud.
+
+La cause a été trouvée et mesurée par Christian Zietz en 2023 :
+[son enquête, en anglais](https://www.chzsoft.de/site/hardware/new-atari-ste-bad-dma-investigation/).
+Le correctif logiciel consiste à utiliser des accès 16 bits.
+
+## Utilisation
+
+1. Téléchargez `BADDMA.PRG`, ou l'image de disquette `BADDMA.ST` (Gotek, vraie disquette), depuis la page
+   [Releases](https://github.com/Atarinside/BADDMA/releases).
+2. Lancez `BADDMA.PRG` et cliquez sur **Tester**. Cela prend quelques secondes.
+3. Lisez **En clair**, en bas de la fenêtre : la phrase vous dit quoi faire.
+4. Aucun défaut vu ? Cliquez sur **Surveiller** et laissez chauffer la machine 30 minutes.
+
+**En accessoire de bureau** : c'est le même fichier. Copiez-le à la racine du disque de démarrage sous le nom `BADDMA.ACC`,
+puis redémarrez. Il surveille alors la puce pendant que vous utilisez le bureau. Lancé en programme, il occupe la machine
+pendant la surveillance.
+
+L'interface est en français sur un TOS français, et en anglais sur tous les autres. Le bouton **English / Français** de
+l'aide permet de changer à la main.
+
+| Touche | Action |
+|---|---|
+| T | Tester |
+| S | Surveiller pendant 30 minutes |
+| D | Détails : les chiffres |
+| A | Aide |
+| C | Crédits |
+| Q ou Échap | Quitter |
+| Flèches, espace | Changer de page dans l'aide |
+
+## Ce que veut dire le résultat
+
+| La puce | |
+|---|---|
+| **Défaut présent** | Ancienne puce DMA, trop lente sur cette machine |
+| **Aucun défaut vu** | Puce récente, ou ancienne qui passe encore |
+| **Test non valable** | La puce ne répond pas comme prévu (émulateur non modifié, par exemple) |
+
+| Le pilote | |
+|---|---|
+| **À risque** | Il fait des accès 32 bits : sans effet avec une puce saine, dangereux avec une puce défectueuse |
+| **Sans risque** | Il fait des accès 16 bits, même une puce défectueuse fonctionne |
+| **Pas concerné** | Ce lecteur ne passe pas par le port ACSI |
+
+### Si votre puce a le défaut
+
+N'écrivez plus sur le disque tant que le pilote est « à risque ». Choisissez ensuite une de ces solutions, puis relancez
+BADDMA :
+
+- une version de développement récente d'[EmuTOS](https://emutos.sourceforge.io) (la version 1.4 n'a pas le correctif) ;
+- [ICD Pro corrigé](https://forums.atariage.com/topic/384066-icd-tools-possible-patch-for-bad-dma/) ;
+- HDDRIVER corrigé avec [DMA Bliss](https://github.com/mikrosk/hddriver-patch) ;
+- une puce DMA `C398739`, ou un [DMA Changer](https://forum.atari-home.de/index.php?topic=17461.20).
+
+Réservez ces correctifs logiciels aux machines défectueuses : personne n'a vérifié que les accès 16 bits conviennent aux
+toutes premières puces DMA (`C025913-20`, ST de 1985).
+
+## Fonctionnement
+
+**La puce.** BADDMA met le compteur d'adresse DMA à une valeur connue, fait 10 000 accès aux registres DMA, puis relit le
+compteur. S'il a bougé, le défaut est là. Aucune commande n'est envoyée au disque. Sur Mega STE, le test se fait à 8 MHz,
+puis à 16 MHz. Un contrôle vérifie que le compteur avance bien quand il le doit.
+
+**Le pilote.** BADDMA demande au pilote de **lire** un secteur sur chaque lecteur, le suit pas à pas (mode trace du 68000)
+et compte ses accès 32 bits et 16 bits à la puce DMA.
+
+Pilotes essayés à ce jour :
+
+| Pilote | Résultat |
+|---|---|
+| HDDRIVER 11.02, 11.03 et 13.02 (démo) | À risque |
+| HDDRIVER 13.02 (démo) + DMA Bliss 0.2 | Sans risque |
+| ICD Pro 6.5.5 | À risque |
+| ICD Pro 6.5.5 corrigé par CyranoJ | Sans risque |
+| AHDI 6.061 | À risque |
+| Pilote de P. Putnik (2013) | À risque |
+| EmuTOS 1.4 | À risque |
+| EmuTOS, version de développement du 24 décembre 2026 | Sans risque |
+| CosmosEx (`CE_DD`) | Sans risque |
+
+## Limites
+
+- **BADDMA n'a pas encore été lancé sur un STE vraiment défectueux.** Il a été essayé sur un vrai Mega STE sans défaut, et
+  dans un émulateur modifié pour imiter le défaut. Si vous avez une machine défectueuse, votre résultat m'intéresse :
+  [ouvrez un ticket](https://github.com/Atarinside/BADDMA/issues).
+- Aucun programme ne peut lire la référence de la puce. « Aucun défaut vu » ne prouve pas que la puce est récente.
+- Le pilote est observé pendant une lecture. BADDMA suppose qu'il envoie ses commandes d'écriture de la même façon, ce qui
+  a été vérifié avec sept pilotes.
+- BADDMA ne cherche que ce défaut. Il ne voit ni un mauvais câble, ni une alimentation faible, ni un disque en fin de vie.
+- Les ST, STF et Mega ST sont acceptés, mais le défaut n'y a jamais été démontré. Le TT et le Falcon ne sont pas concernés.
+- L'accessoire de bureau n'a été essayé que dans un émulateur.
+
+## Compilation
+
+Python 3 et un GCC m68k. Sous Debian ou Ubuntu : `apt install gcc-m68k-linux-gnu`, puis `python3 build.py`.
+Le résultat est `bin/BADDMA.PRG`.
+
+## Crédits
+
+- Cause du défaut : Christian Zietz ([czietz](https://www.atari-forum.com/memberlist.php?mode=viewprofile&u=24978),
+  [chzsoft.de](https://www.chzsoft.de)).
+- Idée de tester aussi le pilote : le programme STEDMA d'[exxos](https://www.atari-forum.com/memberlist.php?mode=viewprofile&u=304)
+  ([exxosforum.co.uk](https://www.exxosforum.co.uk)).
+- DMA Bliss : Nerve / Ephidrena ([version 0.1](https://github.com/kareandersen/hddriver-patch)) et
+  [mikro](https://www.atari-forum.com/memberlist.php?mode=viewprofile&u=2009) ([version 0.2](https://github.com/mikrosk/hddriver-patch)).
+- Correctif ICD Pro : [CyranoJ](https://forums.atariage.com/profile/11520-cyranoj/).
+- DMA Changer : Robert ([12MHz](https://www.atari-forum.com/memberlist.php?mode=viewprofile&u=33775),
+  [R^2](https://forum.atari-home.de/index.php?action=profile;u=4180)).
+- Les auteurs d'[EmuTOS](https://emutos.sourceforge.io) et de [Hatari](https://hatari.tuxfamily.org), utilisés pour les essais.
+- Créé avec l'aide de [Claude](https://claude.com), d'Anthropic.
+
+BADDMA est fourni sans aucune garantie : voir le fichier [LICENSE](LICENSE).
