@@ -1,10 +1,10 @@
-# BADDMA 2.4
+# BADDMA 2.5
 
 (c) 2026 - Atarinside.com. Licensed under the GNU GPL v2 or later.
 
 *Version française : [LISEZMOI.md](LISEZMOI.md)*
 
-BADDMA looks for the "bad DMA" fault of the Atari STE and Mega STE, **without writing any data to your disks**.
+BADDMA looks for the "bad DMA" fault of the Atari STE, **without writing any data to your disks**.
 It answers two questions:
 
 1. **Does your DMA chip have the fault?**
@@ -17,17 +17,26 @@ It takes both to lose data.
 <img src="screenshots/fault_en.png" width="49%" alt="BADDMA window: fault found, driver at risk">
 </p>
 <p align="center"><i>Left: a healthy chip and a safe driver. Right: a faulty chip and a driver at risk
-(Mega STE in the Hatari emulator, modified to imitate the fault).</i></p>
+(STE in the Hatari emulator, modified to imitate the fault).</i></p>
 
 ## The fault in short
 
-On some STE and Mega STE, the old DMA chip (`C025913-38`) releases one of its signals too late. When a hard disk driver
+On some STE, the old DMA chip (`C025913-38`) releases one of its signals too late. When a hard disk driver
 sends its commands with 32-bit accesses, the DMA address counter moves forward on its own: each **write** to the disk then
 loses a few bytes (12 with most drivers). Reads are not affected. It often shows up only when the machine is hot.
 
 The cause was found and measured by Christian Zietz in 2023:
 [New Atari STE "bad DMA" investigation](https://www.chzsoft.de/site/hardware/new-atari-ste-bad-dma-investigation/).
 The software fix is to use 16-bit accesses instead.
+
+### Which machines?
+
+| Machine | What is known | BADDMA |
+|---|---|---|
+| STE | Proven on some machines | Tests it |
+| Mega STE | No case known. Possible in theory with the old chip: same memory controller as the STE | Tests it |
+| ST, STF, Mega ST | Never proven. DMA problems were reported on some STF, with no proof that it is this fault | Tests it |
+| TT, Falcon | No case known | Does not test it |
 
 ## How to use it
 
@@ -123,7 +132,6 @@ Always keep a copy of your data.
 - No program can read the part number of the chip. "No fault seen" does not prove that the chip is a recent one.
 - The driver is observed during a read. BADDMA assumes that it sends its write commands in the same way, which was checked
   with seven drivers.
-- The ST, STF and Mega ST are accepted, but the fault has never been shown on them. The TT and the Falcon are not concerned.
 - The desk accessory has only been tried in an emulator.
 
 ## Building

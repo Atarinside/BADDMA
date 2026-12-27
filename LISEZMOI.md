@@ -1,10 +1,10 @@
-# BADDMA 2.4
+# BADDMA 2.5
 
 (c) 2026 - Atarinside.com. Sous licence GNU GPL v2 ou ultérieure.
 
 *English version: [README.md](README.md)*
 
-BADDMA cherche le défaut « bad DMA » des Atari STE et Mega STE, **sans écrire aucune donnée sur vos disques**.
+BADDMA cherche le défaut « bad DMA » des Atari STE, **sans écrire aucune donnée sur vos disques**.
 Il répond à deux questions :
 
 1. **Votre puce DMA a-t-elle le défaut ?**
@@ -16,12 +16,12 @@ Il faut les deux pour perdre des données.
 <img src="screenshots/ok_fr.png" width="49%" alt="Fenêtre de BADDMA : aucun défaut vu, pilote à risque">
 <img src="screenshots/fault_fr.png" width="49%" alt="Fenêtre de BADDMA : défaut présent, pilote à risque">
 </p>
-<p align="center"><i>À gauche : un vrai Mega STE, sans défaut vu. À droite : une puce défectueuse
+<p align="center"><i>À gauche : un vrai Mega STE, sans défaut vu. À droite : un STE à puce défectueuse
 (émulateur Hatari modifié pour imiter le défaut).</i></p>
 
 ## Le défaut en bref
 
-Sur certains STE et Mega STE, l'ancienne puce DMA (`C025913-38`) relâche un de ses signaux trop tard. Quand un pilote de
+Sur certains STE, l'ancienne puce DMA (`C025913-38`) relâche un de ses signaux trop tard. Quand un pilote de
 disque dur envoie ses commandes par accès 32 bits, le compteur d'adresse DMA avance tout seul : chaque **écriture** sur le
 disque perd alors quelques octets (12 avec la plupart des pilotes). La lecture n'est pas touchée. Le défaut n'apparaît
 souvent qu'à chaud.
@@ -29,6 +29,15 @@ souvent qu'à chaud.
 La cause a été trouvée et mesurée par Christian Zietz en 2023 :
 [son enquête, en anglais](https://www.chzsoft.de/site/hardware/new-atari-ste-bad-dma-investigation/).
 Le correctif logiciel consiste à utiliser des accès 16 bits.
+
+### Quelles machines ?
+
+| Machine | Ce qu'on sait | BADDMA |
+|---|---|---|
+| STE | Prouvé sur certaines machines | Teste |
+| Mega STE | Aucun cas connu. Possible en théorie avec l'ancienne puce : même contrôleur mémoire que le STE | Teste |
+| ST, STF, Mega ST | Jamais prouvé. Des problèmes de DMA ont été signalés sur des STF, sans preuve que ce soit ce défaut | Teste |
+| TT, Falcon | Aucun cas connu | Ne teste pas |
 
 ## Utilisation
 
@@ -127,7 +136,6 @@ Gardez toujours une copie de vos données.
 - Aucun programme ne peut lire la référence de la puce. « Aucun défaut vu » ne prouve pas que la puce est récente.
 - Le pilote est observé pendant une lecture. BADDMA suppose qu'il envoie ses commandes d'écriture de la même façon, ce qui
   a été vérifié avec sept pilotes.
-- Les ST, STF et Mega ST sont acceptés, mais le défaut n'y a jamais été démontré. Le TT et le Falcon ne sont pas concernés.
 - L'accessoire de bureau n'a été essayé que dans un émulateur.
 
 ## Compilation

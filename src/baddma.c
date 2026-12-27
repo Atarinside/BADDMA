@@ -4,7 +4,7 @@
    Programme (.PRG) ou accessoire de bureau (.ACC) : même fichier.
    ====================================================================== */
 typedef short W; typedef unsigned short UW; typedef unsigned long UL;
-#define VERSION "2.4"
+#define VERSION "2.5"
 #ifndef DUREE
 #define DUREE   1800            /* surveillance : 30 minutes */
 #endif
@@ -49,7 +49,7 @@ static const char *const aide_t[2][NPAGE] = {
  { "What is BADDMA for?", "How do I use it?", "What does the result mean?", "What if I have the fault?", "Could it be something else?", "Credits" },
  { "À quoi sert BADDMA ?", "Comment faire ?", "Que veut dire le résultat ?", "Que faire si j'ai le défaut ?", "Et si c'est autre chose ?", "Crédits" } };
 static const char *const aide[2][NPAGE] = { {
- "On some STE and Mega STE, a slow chip can lose data while writing to the hard disk. This is the \"bad DMA\".\n\n"
+ "On some STE, a slow chip can lose data while writing to the hard disk. This is the \"bad DMA\". No case known on the Mega STE.\n\n"
  "BADDMA answers two questions:\n1. Does your chip have the fault?\n2. Can your driver trigger it?\n\n"
  "It takes both to lose data.\n\nBADDMA writes no data to your hard disks or floppies.",
  "1. Click Test. It takes a few seconds.\n\n"
@@ -68,8 +68,8 @@ static const char *const aide[2][NPAGE] = { {
  "Cause of the fault found by:\nChristian Zietz, www.chzsoft.de\n\n"
  "Idea of testing the driver:\nSTEDMA, by exxos\n\n"
  "Fixes listed in this help:\nEmuTOS, by the EmuTOS team\nDMA Bliss, by mikro and Nerve\nICD Pro patch, by CyranoJ\nDMA Changer, by Robert (12MHz)" }, {
- "Sur certains STE et Mega STE, une puce trop lente peut perdre des données en écrivant sur le disque dur : c'est le « bad DMA ».\n\n"
- "BADDMA répond à deux questions :\n1. Ta puce a-t-elle ce défaut ?\n2. Ton pilote peut-il le déclencher ?\n\n"
+ "Sur certains STE, une puce trop lente peut perdre des données en écrivant sur le disque dur : c'est le « bad DMA ». Aucun cas connu sur Mega STE.\n\n"
+ "BADDMA répond à deux questions :\n1. Ta puce a-t-elle ce défaut ?\n2. Ton pilote le déclenche-t-il ?\n\n"
  "Il faut les deux pour perdre des données.\n\nBADDMA n'écrit aucune donnée sur tes disques ni tes disquettes.",
  "1. Clique sur Tester. Cela prend quelques secondes.\n\n"
  "2. Aucun défaut vu ? Clique sur Surveiller et laisse chauffer la machine 30 minutes. Le défaut apparaît souvent à chaud.\n\n"
@@ -205,14 +205,14 @@ static void boutons(W enfonce) { W i;
 /* ---- les quatre vues ----------------------------------------------------------- */
 static const char *machine(void) { return vars.mch > 1 ? T("Autre machine", "Other machine") : !vars.mch ? "ST" : vars.mste ? "Mega STE" : "STE"; }
 static const char *en_clair(void) {             /* 100 lettres au plus : 3 lignes en basse résolution */
-  if (vars.mch > 1) return T("Cette machine n'a pas ce défaut : il ne touche que les STE et Mega STE.", "This machine cannot have the fault: only STE and Mega STE can.");
+  if (vars.mch > 1) return T("BADDMA ne teste pas cette machine : ce défaut n'est prouvé que sur des STE.", "BADDMA does not test this machine: the fault is only proven on STEs.");
   if (puce == P_RIEN) return T("Clique sur Tester. Aucune donnée ne sera écrite sur tes disques.", "Click Test. No data will be written to your disks.");
   if (puce == P_NUL) return T("La puce ne répond pas comme prévu : ce test ne veut rien dire ici (émulateur ?).", "The chip does not answer as expected: this test means nothing here (emulator?).");
   if (puce == P_DEFAUT) return pil == D_RISQUE ?
       T("Danger : n'écris plus sur ce disque. Change d'abord de pilote : aide, page 4.", "Danger: stop writing to this disk. Change the driver first: Help, page 4.") :
     pil == D_SUR ? T("Ta puce a le défaut, mais ton pilote l'évite. Autre cause possible (10 %) : aide, page 5.", "Your chip has the fault but your driver avoids it. Another cause is possible (10%): Help, page 5.") :
       T("Ta puce a le défaut. Choisis un pilote sûr : aide, page 4.", "Your chip has the fault. Choose a safe driver: Help, page 4.");
-  if (!vars.mch) return T("Aucun défaut. Il n'a d'ailleurs jamais été démontré sur un ST : il touche les STE et Mega STE.", "No fault. It has never been shown on an ST anyway: it hits the STE and Mega STE.");
+  if (!vars.mch) return T("Aucun défaut vu. Il n'a d'ailleurs jamais été démontré sur un ST, seulement sur des STE.", "No fault seen. It has never been shown on an ST anyway, only on STEs.");
   if (fin_veille) return pil == D_RISQUE ?
       T("Aucun défaut à chaud : ce pilote convient. Autre cause possible (10 %) : aide, page 5.", "No fault when hot: this driver is fine. Another cause is possible (10%): Help, page 5.") :
       T("Aucun défaut à chaud. Une autre cause reste possible (10 %) : aide, page 5.", "No fault when hot. Another cause is still possible (10%): Help, page 5.");
