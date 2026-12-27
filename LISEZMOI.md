@@ -32,8 +32,8 @@ Le correctif logiciel consiste à utiliser des accès 16 bits.
 
 ## Utilisation
 
-1. Téléchargez `BADDMA.PRG`, ou l'image de disquette `BADDMA.ST` (Gotek, vraie disquette), depuis la page
-   [Releases](https://github.com/Atarinside/BADDMA/releases).
+1. Téléchargez [`BADDMA.PRG`](https://github.com/Atarinside/BADDMA/raw/main/bin/BADDMA.PRG), ou l'image de disquette
+   [`BADDMA.ST`](https://github.com/Atarinside/BADDMA/raw/main/bin/BADDMA.ST) (Gotek, vraie disquette). Les deux sont dans le dossier `bin`.
 2. Lancez `BADDMA.PRG` et cliquez sur **Tester**. Cela prend quelques secondes.
 3. Lisez **En clair**, en bas de la fenêtre : la phrase vous dit quoi faire.
 4. Aucun défaut vu ? Cliquez sur **Surveiller** et laissez chauffer la machine 30 minutes.

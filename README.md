@@ -31,8 +31,8 @@ The software fix is to use 16-bit accesses instead.
 
 ## How to use it
 
-1. Get `BADDMA.PRG`, or the floppy disk image `BADDMA.ST` (Gotek, real floppy), from the
-   [Releases](https://github.com/Atarinside/BADDMA/releases) page.
+1. Download [`BADDMA.PRG`](https://github.com/Atarinside/BADDMA/raw/main/bin/BADDMA.PRG), or the floppy disk image
+   [`BADDMA.ST`](https://github.com/Atarinside/BADDMA/raw/main/bin/BADDMA.ST) (Gotek, real floppy). Both are in the `bin` folder.
 2. Run `BADDMA.PRG` and click **Test**. It takes a few seconds.
 3. Read **In short**, at the bottom of the window: it tells you what to do.
 4. No fault seen? Click **Watch** and let the machine warm up for 30 minutes.
