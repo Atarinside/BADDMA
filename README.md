@@ -105,7 +105,7 @@ Drivers tried so far, as shipped and with a fix when there is one:
 BADDMA only looks for this fault. Even with no fault seen, or with a safe driver, there is still **about a 10% risk** of DMA
 errors caused by another problem: tired power supply, cable or bad contact, motherboard resistors, failing board or disk.
 
-**This figure is an estimate, not a measurement**: nobody has published a measured percentage. It leaves room for what the
+**This figure is an estimate, not a measurement**: no measured percentage was found. It leaves room for what the
 known cause does not explain:
 
 - exxos reports [other factors](https://www.exxosforum.co.uk/forum/viewtopic.php?t=6277) (power supply, bus noise, motherboard

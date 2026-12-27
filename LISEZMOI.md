@@ -109,7 +109,7 @@ BADDMA ne cherche que ce défaut. Même sans défaut vu, ou avec un pilote sans 
 d'erreurs DMA dues à un autre problème : alimentation fatiguée, câble ou mauvais contact, résistances de la carte mère, carte
 ou disque en fin de vie.
 
-**Ce chiffre est une estimation, pas une mesure** : personne n'a publié de pourcentage mesuré. Il tient compte de ce que la
+**Ce chiffre est une estimation, pas une mesure** : aucun pourcentage mesuré n'a été trouvé. Il tient compte de ce que la
 cause connue n'explique pas :
 
 - exxos signale [d'autres facteurs](https://www.exxosforum.co.uk/forum/viewtopic.php?t=6277) (alimentation, bruit sur le bus,
