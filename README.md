@@ -1,4 +1,4 @@
-# BADDMA 2.6
+# BADDMA 2.7
 
 (c) 2026 - Atarinside.com. Licensed under the GNU GPL v2 or later.
 
@@ -140,7 +140,8 @@ Always keep a copy of your data.
 
 ## Limits
 
-- **BADDMA has not been run on a really faulty STE yet.** It was tried on a real Mega STE without the fault, and in an
+- **BADDMA has not been run on a really faulty STE yet.** It was tried on a real Mega STE without the fault, by a user on a
+  real STE with the newer C398739 chip (no fault seen, as expected), and in an
   emulator modified to imitate the fault. The figures above come from another program, written by Reylan. If you have a faulty machine, your result is welcome:
   [open an issue](https://github.com/Atarinside/BADDMA/issues).
 - No program can read the part number of the chip. "No fault seen" does not prove that the chip is a recent one.

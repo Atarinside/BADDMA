@@ -4,7 +4,8 @@
    Programme (.PRG) ou accessoire de bureau (.ACC) : même fichier.
    ====================================================================== */
 typedef short W; typedef unsigned short UW; typedef unsigned long UL;
-#define VERSION "2.6"
+#define VERSION "2.7"
+#define NACC    40L             /* accès par série, comme dans tests.S */
 #ifndef CONSEIL
 #define CONSEIL 7200L           /* surveillance : sans limite, 2 heures conseillées */
 #endif
@@ -108,7 +109,7 @@ static char tampon[33000];
 /* ---- mesures ------------------------------------------------------------- */
 static UL pire(void) { UL s = vars.r[0] + vars.r[1] + vars.h[0] + vars.h[1]; return s; }
 static void teste_puce(void) {
-  vars.nser = 100; t_puce();
+  vars.nser = 10000 / NACC; t_puce();
   if (vars.ctl != 32 || vars.buf || vars.r[2] || vars.r[3] || vars.h[2] || vars.h[3]) puce = P_NUL;
   else { if (pire()) deja = 1; puce = deja ? P_DEFAUT : P_BON; }
 }
@@ -274,7 +275,7 @@ static void vue_details(void) {
     paire(3, T(L("Écriture 16 bits, disque  : ", "Écriture 16 disque : "), L("Write 16 bit, disk    : ", "Write 16 disk      : ")), 2);
     paire(4, T(L("Lecture 32 bits, disque   : ", "Lecture 32 disque  : "), L("Read 32 bit, disk     : ", "Read 32 disk       : ")), 3);
     p = mets(tmp, T(L("Contrôle, 32 attendu      : ", "Contrôle (32)      : "), L("Check, 32 expected    : ", "Check (32)         : "))); nombre(p, vars.ctl); texte(2, 5, tmp, 1, 0);
-    p = nombre(tmp, (UL)vars.nser * 100); mets(p, T(" essais par ligne. Le défaut ne touche que l'écriture 32 bits.", " tries per line. The fault only hits 32 bit writes.")); para(2, 6, ncol - 4, 2, tmp);
+    p = nombre(tmp, (UL)vars.nser * NACC); mets(p, T(" essais par ligne. Le défaut ne touche que l'écriture 32 bits.", " tries per line. The fault only hits 32 bit writes.")); para(2, 6, ncol - 4, 2, tmp);
     if (premier) { p = mets(tmp, T("Premier défaut : ", "First fault: ")); duree(p, premier); texte(2, 8, tmp, 1, 0); } }
   texte(2, 9, T("LE PILOTE, PENDANT UNE LECTURE", "THE DRIVER, DURING ONE READ") , 1, 1);
   if (pil == D_RIEN) texte(2, 10, T("Pas encore testé.", "Not tested yet."), 1, 0);
@@ -360,7 +361,7 @@ static void action(W id) {
     case B_AVANT: page = page ? page - 1 : NPAGE - 1; break; case B_APRES: page = page + 1 < NPAGE ? page + 1 : 0; break; }
   tout(); }
 static void un_tour(void) {                     /* surveillance : une mesure courte par seconde */
-  vars.nser = 10; t_puce(); if (vars.ctl != 32 || vars.buf || vars.r[2] || vars.r[3] || vars.h[2] || vars.h[3]) { puce = P_NUL; vue = V_MENU; tout(); return; }
+  vars.nser = 1000 / NACC; t_puce(); if (vars.ctl != 32 || vars.buf || vars.r[2] || vars.r[3] || vars.h[2] || vars.h[3]) { puce = P_NUL; vue = V_MENU; tout(); return; }
   t_temps(); veille_s = (vars.now - t_debut) / 200;
   if (pire() && !mauvais) premier = veille_s ? veille_s : 1;
   mauvais += pire(); essais += vars.mste ? 4000 : 2000; if (mauvais) deja = 1; puce = deja ? P_DEFAUT : P_BON;

@@ -19,7 +19,9 @@
 	.equ	MSTECPU,0xffff8e21	| Mega STE : vitesse et cache
 	.equ	FLOCK,0x43e		| verrou disquette du TOS
 	.equ	HZ200,0x4ba
-	.equ	NACC,100		| acces par serie
+	.equ	NACC,40			| acces par serie : interruptions coupees 0,7 ms.
+					| Au-dela de 1,28 ms, des octets du clavier et de
+					| la souris se perdent (BADDMA 2.6 : 1,7 ms).
 	.equ	BUFSZ,4096
 
 	.globl	t_info, t_puce, t_pilote, t_temps, vars

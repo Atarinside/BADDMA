@@ -1,4 +1,4 @@
-# BADDMA 2.6
+# BADDMA 2.7
 
 (c) 2026 - Atarinside.com. Sous licence GNU GPL v2 ou ultérieure.
 
@@ -144,7 +144,8 @@ Gardez toujours une copie de vos données.
 
 ## Limites
 
-- **BADDMA n'a pas encore été lancé sur un STE vraiment défectueux.** Il a été essayé sur un vrai Mega STE sans défaut, et
+- **BADDMA n'a pas encore été lancé sur un STE vraiment défectueux.** Il a été essayé sur un vrai Mega STE sans défaut, par un
+  utilisateur sur un vrai STE à puce récente C398739 (aucun défaut vu, comme prévu), et
   dans un émulateur modifié pour imiter le défaut. Les mesures ci-dessus viennent d'un autre programme, écrit par Reylan. Si vous avez une machine défectueuse, votre résultat m'intéresse :
   [ouvrez un ticket](https://github.com/Atarinside/BADDMA/issues).
 - Aucun programme ne peut lire la référence de la puce. « Aucun défaut vu » ne prouve pas que la puce est récente.
