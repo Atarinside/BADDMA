@@ -1,4 +1,4 @@
-# BADDMA 2.5
+# BADDMA 2.6
 
 (c) 2026 - Atarinside.com. Sous licence GNU GPL v2 ou ultérieure.
 
@@ -22,22 +22,32 @@ Il faut les deux pour perdre des données.
 ## Le défaut en bref
 
 Sur certains STE, l'ancienne puce DMA (`C025913-38`) relâche un de ses signaux trop tard. Quand un pilote de
-disque dur envoie ses commandes par accès 32 bits, le compteur d'adresse DMA avance tout seul : chaque **écriture** sur le
-disque perd alors quelques octets (12 avec la plupart des pilotes). La lecture n'est pas touchée. Le défaut n'apparaît
-souvent qu'à chaud.
+disque dur envoie ses commandes par accès 32 bits, le compteur d'adresse DMA avance tout seul : une **écriture** sur le
+disque perd alors quelques octets. La lecture n'est pas touchée. Le défaut n'apparaît souvent qu'à chaud.
 
 La cause a été trouvée et mesurée par Christian Zietz en 2023 :
 [son enquête, en anglais](https://www.chzsoft.de/site/hardware/new-atari-ste-bad-dma-investigation/).
 Le correctif logiciel consiste à utiliser des accès 16 bits.
+
+[Reylan (Arnaud / NeoN) l'a vérifié](https://www.atari-forum.com/viewtopic.php?p=508624#p508624) en décembre 2026 sur un vrai 1040 STE qui a le défaut, en alternant les deux
+méthodes pendant 110 minutes :
+
+| Commandes envoyées par | Écritures | Abîmées |
+|---|---|---|
+| Accès 32 bits | 12 648 | 6 702 |
+| Accès 16 bits, deux variantes | 12 648 chacune | 0 |
+
+La première écriture abîmée est arrivée au bout de presque 32 minutes. À 64 minutes, une série entière de 100 écritures a
+échoué pour la première fois. Chaque écriture abîmée a perdu 2 à 12 octets, de plus en plus à mesure que la machine chauffait.
 
 ### Quelles machines ?
 
 | Machine | Ce qu'on sait | BADDMA |
 |---|---|---|
 | STE | Prouvé sur certaines machines | Teste |
-| Mega STE | Aucun cas connu. Possible en théorie avec l'ancienne puce : même contrôleur mémoire que le STE | Teste |
+| Mega STE | Aucun cas documenté. Possible en théorie avec l'ancienne puce : même contrôleur mémoire que le STE | Teste |
 | ST, STF, Mega ST | Jamais prouvé. Des problèmes de DMA ont été signalés sur des STF, sans preuve que ce soit ce défaut | Teste |
-| TT, Falcon | Aucun cas connu | Ne teste pas |
+| TT, Falcon | Aucun cas documenté | Ne teste pas |
 
 ## Utilisation
 
@@ -45,7 +55,8 @@ Le correctif logiciel consiste à utiliser des accès 16 bits.
    [`BADDMA.ST`](https://github.com/Atarinside/BADDMA/raw/main/bin/BADDMA.ST) (Gotek, vraie disquette). Les deux sont dans le dossier `bin`.
 2. Lancez `BADDMA.PRG` et cliquez sur **Tester**. Cela prend quelques secondes.
 3. Lisez **En clair**, en bas de la fenêtre : la phrase vous dit quoi faire.
-4. Aucun défaut vu ? Cliquez sur **Surveiller** et laissez chauffer la machine 30 minutes.
+4. Aucun défaut vu ? Cliquez sur **Surveiller** et laissez la machine allumée. La surveillance dure jusqu'à ce que vous
+   l'arrêtiez. Le défaut peut attendre plus de 30 minutes : 2 heures sont conseillées.
 
 **En accessoire de bureau** : c'est le même fichier. Copiez-le à la racine du disque de démarrage sous le nom `BADDMA.ACC`,
 puis redémarrez. Il surveille alors la puce pendant que vous utilisez le bureau. Lancé en programme, il occupe la machine
@@ -57,7 +68,7 @@ l'aide permet de changer à la main.
 | Touche | Action |
 |---|---|
 | T | Tester |
-| S | Surveiller pendant 30 minutes |
+| S | Surveiller, jusqu'à ce que vous l'arrêtiez |
 | D | Détails : les chiffres |
 | A | Aide |
 | C | Crédits |
@@ -134,7 +145,7 @@ Gardez toujours une copie de vos données.
 ## Limites
 
 - **BADDMA n'a pas encore été lancé sur un STE vraiment défectueux.** Il a été essayé sur un vrai Mega STE sans défaut, et
-  dans un émulateur modifié pour imiter le défaut. Si vous avez une machine défectueuse, votre résultat m'intéresse :
+  dans un émulateur modifié pour imiter le défaut. Les mesures ci-dessus viennent d'un autre programme, écrit par Reylan. Si vous avez une machine défectueuse, votre résultat m'intéresse :
   [ouvrez un ticket](https://github.com/Atarinside/BADDMA/issues).
 - Aucun programme ne peut lire la référence de la puce. « Aucun défaut vu » ne prouve pas que la puce est récente.
 - Le pilote est observé pendant une lecture. BADDMA suppose qu'il envoie ses commandes d'écriture de la même façon, ce qui
@@ -150,10 +161,13 @@ Le résultat est `bin/BADDMA.PRG`.
 
 - Cause du défaut : Christian Zietz ([czietz](https://www.atari-forum.com/memberlist.php?mode=viewprofile&u=24978),
   [chzsoft.de](https://www.chzsoft.de)).
+- Mesures sur un vrai STE défectueux : [Reylan](https://www.atari-forum.com/memberlist.php?mode=viewprofile&u=29097) (Arnaud / NeoN). Ses chiffres ont montré que 30 minutes de
+  surveillance ne suffisaient pas.
 - Idée de tester aussi le pilote : le programme STEDMA d'[exxos](https://www.atari-forum.com/memberlist.php?mode=viewprofile&u=304)
   ([exxosforum.co.uk](https://www.exxosforum.co.uk)).
 - DMA Bliss : Nerve / Ephidrena ([version 0.1](https://github.com/kareandersen/hddriver-patch)) et
   [mikro](https://www.atari-forum.com/memberlist.php?mode=viewprofile&u=2009) ([version 0.2](https://github.com/mikrosk/hddriver-patch)).
+- HDACSIST : Ninjabuffy, d'après un pilote d'Orion_ ([dépôt de Fredrik Lindholm](https://github.com/flindholm-lab/HDACSIST)).
 - Correctif ICD Pro : [CyranoJ](https://forums.atariage.com/profile/11520-cyranoj/).
 - DMA Changer : Robert ([12MHz](https://www.atari-forum.com/memberlist.php?mode=viewprofile&u=33775),
   [R^2](https://forum.atari-home.de/index.php?action=profile;u=4180)).

@@ -4,9 +4,9 @@
    Programme (.PRG) ou accessoire de bureau (.ACC) : même fichier.
    ====================================================================== */
 typedef short W; typedef unsigned short UW; typedef unsigned long UL;
-#define VERSION "2.5"
-#ifndef DUREE
-#define DUREE   1800            /* surveillance : 30 minutes */
+#define VERSION "2.6"
+#ifndef CONSEIL
+#define CONSEIL 7200L           /* surveillance : sans limite, 2 heures conseillées */
 #endif
 
 /* ---- moteur de test (TESTS.S) ---------------------------------------- */
@@ -44,55 +44,59 @@ static char *mets(char *d, const char *s) { while (*s) *d++ = *s++; *d = 0; retu
 static char *nombre(char *d, UL v) { char b[12]; int i = 0; do b[i++] = '0' + v % 10; while (v /= 10);
   while (i) *d++ = b[--i]; *d = 0; return d; }
 
+static char *duree(char *d, UL s) { UW h = s / 3600, m = s / 60 % 60, r = s % 60;   /* 1 h 05 min 12 s */
+  if (h) { d = nombre(d, h); d = mets(d, " h "); if (m < 10) *d++ = '0'; }
+  if (h || m) { d = nombre(d, m); d = mets(d, " min "); if (r < 10) *d++ = '0'; }
+  d = nombre(d, r); return mets(d, " s"); }
+
 #define NPAGE 6
 static const char *const aide_t[2][NPAGE] = {
  { "What is BADDMA for?", "How do I use it?", "What does the result mean?", "What if I have the fault?", "Could it be something else?", "Credits" },
  { "À quoi sert BADDMA ?", "Comment faire ?", "Que veut dire le résultat ?", "Que faire si j'ai le défaut ?", "Et si c'est autre chose ?", "Crédits" } };
 static const char *const aide[2][NPAGE] = { {
- "On some STE, a slow chip can lose data while writing to the hard disk. This is the \"bad DMA\". No case known on the Mega STE.\n\n"
+ "On some STE, a slow chip can lose data while writing to the hard disk. This is the \"bad DMA\". No documented case on the Mega STE.\n\n"
  "BADDMA answers two questions:\n1. Does your chip have the fault?\n2. Can your driver trigger it?\n\n"
  "It takes both to lose data.\n\nBADDMA writes no data to your hard disks or floppies.",
  "1. Click Test. It takes a few seconds.\n\n"
- "2. No fault seen? Click Watch and let the machine warm up for 30 minutes. The fault often shows up when hot.\n\n"
+ "2. No fault seen? Click Watch and leave the machine on. The fault can take more than 30 minutes to show up: 2 hours are advised.\n\n"
  "3. Read \"In short\": it tells you what to do.\n\nTip: named BADDMA.ACC in the root of C:, it watches while you use the desktop.",
  "CHIP\nFault found: old DMA chip, too slow on this machine.\nNo fault seen: recent chip, or an old one which still copes.\n\n"
  "DRIVER\nAt risk: it uses 32 bit accesses, which trigger the fault.\nSafe: it uses 16 bit accesses.\nNot concerned: this drive does not use the ACSI port.",
  "Stop writing to the disk while the driver is at risk. Then choose one:\n\n"
- "- a recent EmuTOS (free)\n- the patched ICD Pro (AtariAge)\n- HDDriver with DMA Bliss\n- a C398739 chip, or a DMA Changer\n\n"
+ "- EmuTOS newer than 1.4 (free)\n- HDACSIST (free, PC partitions)\n- the patched ICD Pro (AtariAge)\n- HDDriver with DMA Bliss\n- a C398739 chip, or a DMA Changer\n\n"
  "Then run the test again: the driver must be \"safe\".",
  "BADDMA only looks for this fault.\n\n"
  "Even with no fault seen here, there is still about a 10% risk of DMA errors caused by another problem:\n"
  "- tired power supply\n- cable or bad contact\n- failing board or disk\n- motherboard resistors\n\n"
  "This figure is an estimate, not a measurement.\n\nAlways keep a copy of your data.",
  "BADDMA " VERSION " - December 2026\n(c) 2026 Atarinside.com, GPL v2\nMade with the help of Claude\n\n"
- "Cause of the fault found by:\nChristian Zietz, www.chzsoft.de\n\n"
- "Idea of testing the driver:\nSTEDMA, by exxos\n\n"
- "Fixes listed in this help:\nEmuTOS, by the EmuTOS team\nDMA Bliss, by mikro and Nerve\nICD Pro patch, by CyranoJ\nDMA Changer, by Robert (12MHz)" }, {
- "Sur certains STE, une puce trop lente peut perdre des données en écrivant sur le disque dur : c'est le « bad DMA ». Aucun cas connu sur Mega STE.\n\n"
+ "Cause found by Christian Zietz\nDriver test idea: STEDMA, by exxos\nReal STE figures: Reylan (NeoN)\n\n"
+ "Fixes listed in this help:\nEmuTOS, by the EmuTOS team\nHDACSIST, by Ninjabuffy and Orion_\nDMA Bliss, by mikro and Nerve\nICD Pro patch, by CyranoJ\nDMA Changer, by Robert (12MHz)" }, {
+ "Sur certains STE, une puce trop lente peut perdre des données en écrivant sur le disque dur : c'est le « bad DMA ». Aucun cas documenté sur Mega STE.\n\n"
  "BADDMA répond à deux questions :\n1. Ta puce a-t-elle ce défaut ?\n2. Ton pilote le déclenche-t-il ?\n\n"
  "Il faut les deux pour perdre des données.\n\nBADDMA n'écrit aucune donnée sur tes disques ni tes disquettes.",
  "1. Clique sur Tester. Cela prend quelques secondes.\n\n"
- "2. Aucun défaut vu ? Clique sur Surveiller et laisse chauffer la machine 30 minutes. Le défaut apparaît souvent à chaud.\n\n"
+ "2. Aucun défaut vu ? Clique sur Surveiller et laisse la machine allumée. Le défaut peut attendre plus de 30 minutes : 2 heures sont conseillées.\n\n"
  "3. Lis « En clair » : il te dit quoi faire.\n\nAstuce : nommé BADDMA.ACC à la racine de C:, il surveille pendant que tu te sers du bureau.",
  "LA PUCE\nDéfaut présent : ancienne puce DMA, trop lente sur cette machine.\nAucun défaut vu : puce récente, ou ancienne qui passe encore.\n\n"
  "LE PILOTE\nÀ risque : ses accès 32 bits déclenchent le défaut.\nSans risque : il fait des accès 16 bits.\nPas concerné : ce lecteur ne passe pas par le port ACSI.",
  "N'écris plus sur le disque tant que le pilote est à risque. Puis, au choix :\n\n"
- "- un EmuTOS récent (gratuit)\n- ICD Pro corrigé (AtariAge)\n- HDDriver avec DMA Bliss\n- une puce C398739 ou un DMA Changer\n\n"
+ "- EmuTOS plus récent que 1.4 (gratuit)\n- HDACSIST (gratuit, partitions PC)\n- ICD Pro corrigé (AtariAge)\n- HDDriver avec DMA Bliss\n- une puce C398739 ou un DMA Changer\n\n"
  "Refais ensuite le test : le pilote doit être « sans risque ».",
  "BADDMA ne cherche que ce défaut.\n\n"
  "Même sans défaut vu ici, il reste environ 10 % de risque d'erreurs DMA dues à un autre problème :\n"
  "- alimentation fatiguée\n- câble ou mauvais contact\n- carte ou disque en fin de vie\n- résistances de la carte mère\n\n"
  "Ce chiffre est une estimation, pas une mesure.\n\nGarde toujours une copie de tes données.",
  "BADDMA " VERSION " - décembre 2026\n(c) 2026 Atarinside.com, GPL v2\nCréé avec l'aide de Claude\n\n"
- "Cause du défaut trouvée par :\nChristian Zietz, www.chzsoft.de\n\n"
- "Idée de tester le pilote :\nSTEDMA, par exxos\n\n"
- "Correctifs cités dans cette aide :\nEmuTOS, par l'équipe EmuTOS\nDMA Bliss, par mikro et Nerve\nICD Pro corrigé, par CyranoJ\nDMA Changer, par Robert (12MHz)" } };
+ "Cause trouvée par Christian Zietz\nIdée de tester le pilote : STEDMA, par exxos\nMesures sur STE : Reylan (NeoN)\n\n"
+ "Correctifs cités dans cette aide :\nEmuTOS, par l'équipe EmuTOS\nHDACSIST, par Ninjabuffy et Orion_\nDMA Bliss, par mikro et Nerve\nICD Pro corrigé, par CyranoJ\nDMA Changer, par Robert (12MHz)" } };
 
 /* ---- état ---------------------------------------------------------------- */
 enum { V_MENU, V_DETAILS, V_AIDE, V_VEILLE };
 enum { P_RIEN, P_BON, P_DEFAUT, P_NUL };        /* la puce */
 enum { D_RIEN, D_SUR, D_RISQUE, D_HORS };       /* le pilote */
-static W vue, page, puce, pil, veille_s, fin_veille;
+static W vue, page, puce, pil, fin_veille, deja; /* deja : défaut vu depuis le lancement, même si la puce a refroidi */
+static UL veille_s, premier;                    /* durée de la surveillance, moment du premier défaut (secondes) */
 static UL mauvais, essais;                      /* cumul de la surveillance */
 static struct { W a, b, etat; UL dl, dw; char nom[14]; } grp[14]; static W ngrp;
 static W prg, ap_id, win = -1, cw, ch, ncol, haut, W0, H0, LH;
@@ -106,7 +110,7 @@ static UL pire(void) { UL s = vars.r[0] + vars.r[1] + vars.h[0] + vars.h[1]; ret
 static void teste_puce(void) {
   vars.nser = 100; t_puce();
   if (vars.ctl != 32 || vars.buf || vars.r[2] || vars.r[3] || vars.h[2] || vars.h[3]) puce = P_NUL;
-  else puce = pire() ? P_DEFAUT : P_BON;
+  else { if (pire()) deja = 1; puce = deja ? P_DEFAUT : P_BON; }
 }
 static void teste_pilotes(void) {
   W d, e; UL bits; static const char hors[1] = "";
@@ -148,9 +152,10 @@ static void ecrit(W x, W y, const char *s, int n, W c, W gras) {
 static W demi;                                  /* 1 : positions en demi-lignes */
 static W ligne(W l) { return wy + haut / 2 + (demi ? l * LH / 2 : l * LH); }
 static void texte(W col, W l, const char *s, W c, W gras) { ecrit(wx + col * cw, ligne(l), s, len(s), c, gras); }
-/* espace où l'on peut couper : ni après «, ni avant » : ? % */
+/* espace où l'on peut couper : ni après «, ni avant » : ? %, ni dans « page 4. » */
 static W coupure(const char *s, int n) {
-  return s[n] == ' ' && !(n && s[n - 1] == (char)0xae) && s[n + 1] != (char)0xaf && s[n + 1] != ':' && s[n + 1] != '?' && s[n + 1] != '%'; }
+  return s[n] == ' ' && !(n && s[n - 1] == (char)0xae) && s[n + 1] != (char)0xaf && s[n + 1] != ':' && s[n + 1] != '?' && s[n + 1] != '%'
+    && !(s[n + 1] >= '0' && s[n + 1] <= '9' && s[n + 2] == '.'); }
 /* écrit en coupant entre les mots ; rend la ligne suivante */
 static W para(W col, W l, W larg, W max, const char *s) {
   W pas = demi ? 2 : 1, fin = l + max * pas;
@@ -214,11 +219,11 @@ static const char *en_clair(void) {             /* 100 lettres au plus : 3 ligne
       T("Ta puce a le défaut. Choisis un pilote sûr : aide, page 4.", "Your chip has the fault. Choose a safe driver: Help, page 4.");
   if (!vars.mch) return T("Aucun défaut vu. Il n'a d'ailleurs jamais été démontré sur un ST, seulement sur des STE.", "No fault seen. It has never been shown on an ST anyway, only on STEs.");
   if (fin_veille) return pil == D_RISQUE ?
-      T("Aucun défaut à chaud : ce pilote convient. Autre cause possible (10 %) : aide, page 5.", "No fault when hot: this driver is fine. Another cause is possible (10%): Help, page 5.") :
+      T("Aucun défaut en 2 heures : risque faible. Un pilote sans risque reste plus sûr : aide, page 4.", "No fault in 2 hours: low risk. A safe driver is still the better choice: Help, page 4.") :
       T("Aucun défaut à chaud. Une autre cause reste possible (10 %) : aide, page 5.", "No fault when hot. Another cause is still possible (10%): Help, page 5.");
-  if (pil == D_RISQUE) return T("Rien à craindre pour l'instant. Surveille la puce 30 minutes à chaud pour en être sûr.", "Nothing to fear for now. Watch the chip for 30 minutes, hot, to be sure.");
+  if (pil == D_RISQUE) return T("Aucun défaut pour l'instant, mais il peut apparaître à chaud. Surveille la puce 2 heures.", "No fault for now, but it may show up when hot. Watch the chip for 2 hours.");
   if (pil == D_SUR) return T("Ton pilote évite ce défaut, même à chaud. Autre cause possible (10 %) : aide, page 5.", "Your driver avoids this fault, even when hot. Another cause is possible (10%): Help, page 5.");
-  return T("Aucun défaut vu, et pas de disque dur ACSI. Surveille la puce 30 minutes pour en être sûr.", "No fault seen, and no ACSI hard disk. Watch the chip for 30 minutes to be sure."); }
+  return T("Aucun défaut vu, et pas de disque dur ACSI. Surveille la puce 2 heures pour en être sûr.", "No fault seen, and no ACSI hard disk. Watch the chip for 2 hours to be sure."); }
 
 static void groupe(W i, char *d) {
   *d++ = 'A' + grp[i].a; *d++ = ':';
@@ -243,7 +248,8 @@ static void vue_menu(void) {
   if (puce == P_BON) { p = nombre(tmp, essais); 
     if (veille_s) { p = mets(p, T(" essais en ", " tries in ")); p = nombre(p, veille_s < 60 ? veille_s : veille_s / 60); mets(p, veille_s < 60 ? T(" s, 0 erreur", " s, 0 error") : T(" min, 0 erreur", " min, 0 error")); }
     else mets(p, T(" essais, aucune erreur.", " tries, no error.")); texte(2, 9, tmp, 1, 0); }
-  if (puce == P_DEFAUT) { p = nombre(tmp, mauvais); p = mets(p, T(" erreurs sur ", " errors out of ")); p = nombre(p, essais); mets(p, T(" essais.", " tries.")); texte(2, 9, tmp, 1, 0); }
+  if (puce == P_DEFAUT && !mauvais) texte(2, 9, T("Vu plus tôt, pas à cet essai.", "Seen earlier, not in this run."), 1, 0);
+  else if (puce == P_DEFAUT) { p = nombre(tmp, mauvais); p = mets(p, mauvais > 1 ? T(" erreurs sur ", " errors out of ") : T(" erreur sur ", " error out of ")); p = nombre(p, essais); mets(p, T(" essais.", " tries.")); texte(2, 9, tmp, 1, 0); }
   texte(2, 12, T("2. LE PILOTE DU DISQUE DUR", "2. THE HARD DISK DRIVER"), 1, 1);
   if (vars.mch > 1) pastille(2, 15, T("PAS CONCERNÉ", "NOT CONCERNED"), 0);
   else if (pil == D_RIEN) pastille(2, 15, T("PAS ENCORE TESTÉ", "NOT TESTED YET"), 0);
@@ -268,7 +274,8 @@ static void vue_details(void) {
     paire(3, T(L("Écriture 16 bits, disque  : ", "Écriture 16 disque : "), L("Write 16 bit, disk    : ", "Write 16 disk      : ")), 2);
     paire(4, T(L("Lecture 32 bits, disque   : ", "Lecture 32 disque  : "), L("Read 32 bit, disk     : ", "Read 32 disk       : ")), 3);
     p = mets(tmp, T(L("Contrôle, 32 attendu      : ", "Contrôle (32)      : "), L("Check, 32 expected    : ", "Check (32)         : "))); nombre(p, vars.ctl); texte(2, 5, tmp, 1, 0);
-    p = nombre(tmp, (UL)vars.nser * 100); mets(p, T(" essais par ligne. Le défaut ne touche que l'écriture 32 bits.", " tries per line. The fault only hits 32 bit writes.")); para(2, 6, ncol - 4, 2, tmp); }
+    p = nombre(tmp, (UL)vars.nser * 100); mets(p, T(" essais par ligne. Le défaut ne touche que l'écriture 32 bits.", " tries per line. The fault only hits 32 bit writes.")); para(2, 6, ncol - 4, 2, tmp);
+    if (premier) { p = mets(tmp, T("Premier défaut : ", "First fault: ")); duree(p, premier); texte(2, 8, tmp, 1, 0); } }
   texte(2, 9, T("LE PILOTE, PENDANT UNE LECTURE", "THE DRIVER, DURING ONE READ") , 1, 1);
   if (pil == D_RIEN) texte(2, 10, T("Pas encore testé.", "Not tested yet."), 1, 0);
   for (i = 0, l = 10; i < ngrp && l < 16; i++) { p = tmp; *p++ = 'A' + grp[i].a; *p++ = ':';
@@ -283,20 +290,23 @@ static void vue_aide(void) {
   para(2, 2, ncol - 4, 15, aide[fr][page]); }
 static UL vu_mauvais;                          /* déjà à l'écran */
 static void veille_bloc(W tout_) {              /* chaque seconde : ne redessine que ce qui change, sans clignoter */
-  W x = wx + 2 * cw, y = ligne(7), w = (ncol - 4) * cw, h = LH + 4, k = (W)((UL)(w - 4) * veille_s / DUREE); char *p;
-  p = nombre(tmp, veille_s / 60); p = mets(p, " min "); if (veille_s % 60 < 10) *p++ = '0'; p = nombre(p, veille_s % 60); mets(p, T(" s sur 30 min", " s of 30 min"));
+  W x = wx + 2 * cw, y = ligne(7), w = (ncol - 4) * cw, h = LH + 4, k = veille_s < CONSEIL ? (W)((UL)(w - 4) * veille_s / CONSEIL) : w - 4; char *p;
+  p = duree(tmp, veille_s); mets(p, T(" (conseil : 2 h)", " (advised: 2 h)"));
   intin[0] = 1; vdi(32, 0, 1, 0); texte(2, 5, tmp, 1, 0); intin[0] = 2; vdi(32, 0, 1, 0);   /* remplace, puis transparent */
   if (tout_) cadre(x, y, w, h, 1);
   if (k > 0) bloc(x + 2, y + 2, k, h - 4, C_BON ? C_BON : 1);
   if (!tout_ && mauvais == vu_mauvais) return;
-  if (mauvais) { p = mets(tmp, T("DÉFAUT PRÉSENT : ", "FAULT FOUND: ")); nombre(p, mauvais); pastille(2, 10, tmp, 2); }
-  else pastille(2, 10, T("AUCUN DÉFAUT VU", "NO FAULT SEEN"), 1); }
+  if (!tout_ && !vu_mauvais) bloc(x, ligne(9) - 2, w, ch + 3, 0);   /* efface le verdict précédent */
+  if (mauvais) { p = mets(tmp, T("DÉFAUT PRÉSENT : ", "FAULT FOUND: ")); nombre(p, mauvais); pastille(2, 9, tmp, 2);
+    p = mets(tmp, T("Premier défaut : ", "First fault: ")); duree(p, premier); texte(2, 11, tmp, 1, 0); }
+  else if (deja) pastille(2, 9, T("DÉFAUT DÉJÀ VU AVANT", "FAULT SEEN EARLIER"), 3);
+  else pastille(2, 9, T("AUCUN DÉFAUT VU", "NO FAULT SEEN"), 1); }
 static void vue_veille(void) {
   texte(2, 0, T("SURVEILLANCE DE LA PUCE", "WATCHING THE CHIP"), 1, 1);
   para(2, 2, ncol - 4, 3, prg ? T("Laisse la machine allumée et cette fenêtre ouverte.", "Leave the machine on and this window open.")
     : T("Laisse la machine allumée. Tu peux continuer à te servir du bureau.", "Leave the machine on. You can keep using the desktop."));
   veille_bloc(1);
-  para(2, 13, ncol - 4, 3, T("Le défaut apparaît souvent quand la machine est chaude.", "The fault often shows up when the machine is hot."));
+  para(2, 13, ncol - 4, 2, T("Il attend parfois plus de 30 min.\nArrête quand tu veux.", "The fault may take over 30 min.\nStop whenever you like."));
   texte(2, 16, T("Aucune donnée n'est écrite.", "No data is written."), 1, 0); }
 
 static void dessine(void) {
@@ -339,10 +349,10 @@ static void action(W id) {
   if (!id) return;
   rafraichit(wx, wy + by() - 1, W0, ch + 8, 100 + id);
   switch (id) {
-    case B_TESTER: if (vars.mch > 1) break; souris(2); veille_s = fin_veille = 0; teste_puce(); teste_pilotes();
+    case B_TESTER: if (vars.mch > 1) break; souris(2); veille_s = premier = fin_veille = 0; teste_puce(); teste_pilotes();
       mauvais = pire(); essais = vars.mste ? 40000 : 20000; souris(0); vue = V_MENU; break;
     case B_VEILLE: if (vars.mch > 1) break; if (pil == D_RIEN) { souris(2); teste_pilotes(); souris(0); }
-      t_temps(); t_debut = vars.now; veille_s = fin_veille = 0; mauvais = essais = vu_mauvais = 0; vue = V_VEILLE; break;
+      t_temps(); t_debut = vars.now; veille_s = premier = fin_veille = 0; mauvais = essais = vu_mauvais = 0; vue = V_VEILLE; break;
     case B_STOP: vue = V_MENU; break;
     case B_DETAILS: vue = V_DETAILS; break; case B_AIDE: vue = V_AIDE; page = 0; break;
     case B_CREDITS: vue = V_AIDE; page = NPAGE - 1; break;
@@ -351,10 +361,11 @@ static void action(W id) {
   tout(); }
 static void un_tour(void) {                     /* surveillance : une mesure courte par seconde */
   vars.nser = 10; t_puce(); if (vars.ctl != 32 || vars.buf || vars.r[2] || vars.r[3] || vars.h[2] || vars.h[3]) { puce = P_NUL; vue = V_MENU; tout(); return; }
-  mauvais += pire(); essais += vars.mste ? 4000 : 2000; puce = mauvais ? P_DEFAUT : P_BON;
-  t_temps(); veille_s = (W)((vars.now - t_debut) / 200);
-  if (veille_s >= DUREE) { veille_s = DUREE; fin_veille = !mauvais; vue = V_MENU; tout(); }
-  else { rafraichit(wx, ligne(5) - 1, W0, 8 * LH, 1); vu_mauvais = mauvais; } }
+  t_temps(); veille_s = (vars.now - t_debut) / 200;
+  if (pire() && !mauvais) premier = veille_s ? veille_s : 1;
+  mauvais += pire(); essais += vars.mste ? 4000 : 2000; if (mauvais) deja = 1; puce = deja ? P_DEFAUT : P_BON;
+  fin_veille = !mauvais && veille_s >= CONSEIL;  /* continue jusqu'à ce qu'on l'arrête */
+  rafraichit(wx, ligne(5) - 1, W0, 8 * LH, 1); vu_mauvais = mauvais; }
 
 void principal(int est_prg) {
   W msg[8], i, ev, mx, my, touche, fini = 0, id = 0; static const char entree[] = "  BADDMA";

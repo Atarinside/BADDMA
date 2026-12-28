@@ -1,4 +1,4 @@
-# BADDMA 2.5
+# BADDMA 2.6
 
 (c) 2026 - Atarinside.com. Licensed under the GNU GPL v2 or later.
 
@@ -22,21 +22,32 @@ It takes both to lose data.
 ## The fault in short
 
 On some STE, the old DMA chip (`C025913-38`) releases one of its signals too late. When a hard disk driver
-sends its commands with 32-bit accesses, the DMA address counter moves forward on its own: each **write** to the disk then
-loses a few bytes (12 with most drivers). Reads are not affected. It often shows up only when the machine is hot.
+sends its commands with 32-bit accesses, the DMA address counter moves forward on its own: a **write** to the disk then
+loses a few bytes. Reads are not affected. It often shows up only when the machine is hot.
 
 The cause was found and measured by Christian Zietz in 2023:
 [New Atari STE "bad DMA" investigation](https://www.chzsoft.de/site/hardware/new-atari-ste-bad-dma-investigation/).
 The software fix is to use 16-bit accesses instead.
+
+[Reylan (Arnaud / NeoN) checked it](https://www.atari-forum.com/viewtopic.php?p=508624#p508624) in December 2026 on a real 1040 STE which has the fault, using both methods in turn
+for 110 minutes:
+
+| Commands sent with | Writes | Damaged |
+|---|---|---|
+| 32-bit accesses | 12,648 | 6,702 |
+| 16-bit accesses, two variants | 12,648 each | 0 |
+
+The first damaged write came after almost 32 minutes. At 64 minutes, a whole batch of 100 writes failed for the first time.
+Each damaged write lost 2 to 12 bytes, more and more as the machine warmed up.
 
 ### Which machines?
 
 | Machine | What is known | BADDMA |
 |---|---|---|
 | STE | Proven on some machines | Tests it |
-| Mega STE | No case known. Possible in theory with the old chip: same memory controller as the STE | Tests it |
+| Mega STE | No documented case. Possible in theory with the old chip: same memory controller as the STE | Tests it |
 | ST, STF, Mega ST | Never proven. DMA problems were reported on some STF, with no proof that it is this fault | Tests it |
-| TT, Falcon | No case known | Does not test it |
+| TT, Falcon | No documented case | Does not test it |
 
 ## How to use it
 
@@ -44,7 +55,8 @@ The software fix is to use 16-bit accesses instead.
    [`BADDMA.ST`](https://github.com/Atarinside/BADDMA/raw/main/bin/BADDMA.ST) (Gotek, real floppy). Both are in the `bin` folder.
 2. Run `BADDMA.PRG` and click **Test**. It takes a few seconds.
 3. Read **In short**, at the bottom of the window: it tells you what to do.
-4. No fault seen? Click **Watch** and let the machine warm up for 30 minutes.
+4. No fault seen? Click **Watch** and leave the machine on. It watches until you stop it. The fault can take more than
+   30 minutes to show up: 2 hours are advised.
 
 **As a desk accessory**: it is the same file. Copy it to the root of the boot drive as `BADDMA.ACC` and reboot. It then
 watches the chip while you use the desktop. The regular program keeps the machine busy while it is watching.
@@ -55,7 +67,7 @@ switches by hand.
 | Key | Action |
 |---|---|
 | T | Test |
-| W | Watch for 30 minutes (S in French) |
+| W | Watch until you stop it (S in French) |
 | D | Details: raw figures |
 | H | Help (A in French) |
 | C | Credits |
@@ -129,7 +141,7 @@ Always keep a copy of your data.
 ## Limits
 
 - **BADDMA has not been run on a really faulty STE yet.** It was tried on a real Mega STE without the fault, and in an
-  emulator modified to imitate the fault. If you have a faulty machine, your result is welcome:
+  emulator modified to imitate the fault. The figures above come from another program, written by Reylan. If you have a faulty machine, your result is welcome:
   [open an issue](https://github.com/Atarinside/BADDMA/issues).
 - No program can read the part number of the chip. "No fault seen" does not prove that the chip is a recent one.
 - The driver is observed during a read. BADDMA assumes that it sends its write commands in the same way, which was checked
@@ -145,10 +157,13 @@ The result is `bin/BADDMA.PRG`.
 
 - Cause of the fault: Christian Zietz ([czietz](https://www.atari-forum.com/memberlist.php?mode=viewprofile&u=24978),
   [chzsoft.de](https://www.chzsoft.de)).
+- Measurements on a real faulty STE: [Reylan](https://www.atari-forum.com/memberlist.php?mode=viewprofile&u=29097) (Arnaud / NeoN). His figures showed that 30 minutes of
+  watching were not enough.
 - Idea of testing the driver too: the STEDMA program by [exxos](https://www.atari-forum.com/memberlist.php?mode=viewprofile&u=304)
   ([exxosforum.co.uk](https://www.exxosforum.co.uk)).
 - DMA Bliss: Nerve / Ephidrena ([version 0.1](https://github.com/kareandersen/hddriver-patch)) and
   [mikro](https://www.atari-forum.com/memberlist.php?mode=viewprofile&u=2009) ([version 0.2](https://github.com/mikrosk/hddriver-patch)).
+- HDACSIST: Ninjabuffy, from a driver by Orion_ ([Fredrik Lindholm's repository](https://github.com/flindholm-lab/HDACSIST)).
 - ICD Pro patch: [CyranoJ](https://forums.atariage.com/profile/11520-cyranoj/).
 - DMA Changer: Robert ([12MHz](https://www.atari-forum.com/memberlist.php?mode=viewprofile&u=33775),
   [R^2](https://forum.atari-home.de/index.php?action=profile;u=4180)).
