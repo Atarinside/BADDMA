@@ -138,11 +138,20 @@ known cause does not explain:
 
 Always keep a copy of your data.
 
+## Results on real machines
+
+| Machine | Result |
+|---|---|
+| STE with the fault | Nothing when cold. After about 15 minutes, **19,993 errors out of 20,000 tries** (30 December 2026, version 2.7) |
+| STE with the newer C398739 chip | No fault seen, as expected |
+| Mega STE | No fault seen, 2,348,000 tries in 11 minutes |
+
+BADDMA was also tried in an emulator modified to imitate the fault. The figures of the 32-bit and 16-bit writes, higher up on
+this page, come from another program, written by Reylan.
+
 ## Limits
 
-- **BADDMA has not been run on a really faulty STE yet.** It was tried on a real Mega STE without the fault, by a user on a
-  real STE with the newer C398739 chip (no fault seen, as expected), and in an
-  emulator modified to imitate the fault. The figures above come from another program, written by Reylan. If you have a faulty machine, your result is welcome:
+- **Only one faulty STE has been tested so far.** Your result is welcome:
   [open an issue](https://github.com/Atarinside/BADDMA/issues).
 - No program can read the part number of the chip. "No fault seen" does not prove that the chip is a recent one.
 - The driver is observed during a read. BADDMA assumes that it sends its write commands in the same way, which was checked

@@ -142,11 +142,20 @@ cause connue n'explique pas :
 
 Gardez toujours une copie de vos données.
 
+## Résultats sur de vraies machines
+
+| Machine | Résultat |
+|---|---|
+| STE avec le défaut | Rien à froid. Après environ 15 minutes, **19 993 erreurs sur 20 000 essais** (30 décembre 2026, version 2.7) |
+| STE à puce récente C398739 | Aucun défaut vu, comme prévu |
+| Mega STE | Aucun défaut vu, 2 348 000 essais en 11 minutes |
+
+BADDMA a aussi été essayé dans un émulateur modifié pour imiter le défaut. Les chiffres des écritures en 32 et 16 bits, plus
+haut dans cette page, viennent d'un autre programme, écrit par Reylan.
+
 ## Limites
 
-- **BADDMA n'a pas encore été lancé sur un STE vraiment défectueux.** Il a été essayé sur un vrai Mega STE sans défaut, par un
-  utilisateur sur un vrai STE à puce récente C398739 (aucun défaut vu, comme prévu), et
-  dans un émulateur modifié pour imiter le défaut. Les mesures ci-dessus viennent d'un autre programme, écrit par Reylan. Si vous avez une machine défectueuse, votre résultat m'intéresse :
+- **Un seul STE défectueux a été testé pour l'instant.** Votre résultat m'intéresse :
   [ouvrez un ticket](https://github.com/Atarinside/BADDMA/issues).
 - Aucun programme ne peut lire la référence de la puce. « Aucun défaut vu » ne prouve pas que la puce est récente.
 - Le pilote est observé pendant une lecture. BADDMA suppose qu'il envoie ses commandes d'écriture de la même façon, ce qui
